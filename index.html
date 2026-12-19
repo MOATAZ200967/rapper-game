@@ -41,7 +41,7 @@
   .sub{margin:0;color:var(--muted);font-size:15px;line-height:1.6}
   .card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:20px}
   .grow{flex:1}
-  .btn{display:block;width:100%;border:0;border-radius:18px;padding:18px;font:inherit;font-size:19px;font-weight:900;background:var(--card2);color:var(--text);cursor:pointer;transition:transform .08s ease}
+  .btn{display:block;width:100%;text-align:center;text-decoration:none;box-sizing:border-box;border:0;border-radius:18px;padding:18px;font:inherit;font-size:19px;font-weight:900;background:var(--card2);color:var(--text);cursor:pointer;transition:transform .08s ease}
   .btn:active{transform:scale(.98)}
   .btn.primary{background:linear-gradient(135deg,#c6ff00,#84e000);color:#0a0a0f}
   .btn.purple{background:linear-gradient(135deg,#a855f7,#7c3aed);color:#fff}
@@ -299,6 +299,7 @@
     html += '<button class="btn ghost" data-act="rappers">قائمة الرابرز (' + state.rappers.length + ')</button>';
     if (state.players.length) html += '<button class="btn ghost" data-act="reset-scores">تصفير النقط</button>';
     html += '</div>';
+    html += '<a class="btn ghost dl" href="download/men-el-rapper.apk" download>حمّل التطبيق للأندرويد (APK)</a>';
     html += '<div class="footer">النسخة الأولى — شغالة على الموبايل من غير نت</div>';
     return html;
   }
