@@ -117,15 +117,14 @@
   var DEFAULT_RAPPERS = [
     'ويجز','مروان بابلو','أفرو','أبيوسف','شاهين','زياد زازا','موسكو','مروان موسى','ليج-سي',
     'زاب ثروت','أحمد سانتا','أبو الأنوار','نوبي','المكسيكي','باتيستوتا','عفروتو','مسلم',
-    'دونيا وائل','بيري',
-    'ترافيس سكوت','دريك','إيمينيم','كانييه ويست','كيندريك لامار','50 سنت'
+    'دونيا وائل','بيري'
   ];
 
   var LEGACY_DEFAULTS = [
     'ستورمي','إلجراند توتو','نوتوريوس بي آي جي','جي كول','آساب روكي','بوست مالون',
     'نيكي ميناج','كاردي بي','تايلر ذا كريتور','ليل وين','فيوتشر','ليل بيبي','سنترال سي',
     'ديف','سكيبتا','جويس ورلد','بوب سموك','بلايبوي كارتيه','آيس سبايس','دوجا كات','رود ويف',
-    'تو باك'
+    'تو باك','ترافيس سكوت','دريك','إيمينيم','كانييه ويست','كيندريك لامار','50 سنت'
   ];
 
   var QUESTIONS = [
@@ -298,43 +297,6 @@
     var initial = String(p.name || '؟').trim().charAt(0);
     return '<span class="av" style="background:linear-gradient(135deg,' + c[0] + ',' + c[1] + ')">' + esc(initial) + '</span>';
   }
-  function gameUrl(){ return 'https://moataz200967.github.io/rapper-game/'; }
-  function copyText(text){
-    if (navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(text).then(function(){ toast('اتنسخ — الصقه في أي مكان'); }, function(){ fallbackCopy(text); });
-    } else {
-      fallbackCopy(text);
-    }
-  }
-  function fallbackCopy(text){
-    var ta = document.createElement('textarea');
-    ta.value = text; ta.setAttribute('readonly', ''); ta.style.position = 'fixed'; ta.style.opacity = '0';
-    document.body.appendChild(ta); ta.select();
-    var ok = false;
-    try { ok = document.execCommand('copy'); } catch(e){ ok = false; }
-    document.body.removeChild(ta);
-    toast(ok ? 'اتنسخ — الصقه في أي مكان' : 'مش قادر أنسخ');
-  }
-  function share(text){
-    if (navigator.share){
-      navigator.share({ text: text }).catch(function(){});
-      return;
-    }
-    copyText(text);
-    try { window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank'); } catch(e){}
-  }
-  function shareGame(){
-    share('مين الرابر؟ — لعبة قعدة: كلنا هنعرف الرابر إلا واحد فينا\n' + gameUrl());
-  }
-  function shareResult(){
-    var sorted = state.players.slice().sort(function(a, b){ return b.score - a.score; });
-    var ig = byId(state.ignorant);
-    var lines = ['مين الرابر؟ — الجولة ' + state.round, 'الرابر كان: ' + state.rapper, 'الجاهل كان: ' + (ig ? ig.name : ''), 'الترتيب:'];
-    sorted.forEach(function(p, i){ lines.push((i + 1) + '. ' + p.name + ' — ' + p.score); });
-    lines.push(gameUrl());
-    share(lines.join('\n'));
-  }
-
   function screenHome(){
     var html = topBar('طريقة اللعب', 'help');
     html += '<div style="margin-top:4px"><div class="kicker">لعبة قعدة · مجانية · بدون تسجيل</div>';
@@ -355,10 +317,7 @@
     html += '<div class="field"><input type="text" id="player-name" placeholder="اسم اللاعب" maxlength="18" autocomplete="off" enterkeyhint="done"><button class="add" data-act="add-player">+</button></div>';
     html += '</div>';
     html += '<button class="btn primary" data-act="start" ' + (state.players.length < 3 ? 'disabled' : '') + '>ابدأ الجولة</button>';
-    html += '<div class="tiles">';
-    html += '<button class="tile" data-act="rappers"><span class="ico">▤</span>قائمة الرابرز<small>' + state.rappers.length + ' اسم · تعديل</small></button>';
-    html += '<button class="tile" data-act="share-game"><span class="ico">↗</span>شارك اللعبة<small>لينك لصحابك</small></button>';
-    html += '</div>';
+    html += '<button class="btn ghost" data-act="rappers">قائمة الرابرز (' + state.rappers.length + ')</button>';
     if (state.players.length) html += '<button class="btn ghost" data-act="reset-scores">تصفير النقط</button>';
     html += '<a class="btn ghost" href="download/men-el-rapper.apk" download>حمّل التطبيق للأندرويد (APK)</a>';
     html += '<div class="footer">مجانية بالكامل · بدون حساب · بتشتغل من غير نت</div>';
@@ -526,8 +485,7 @@
     html += '</div>';
 
     html += '<button class="btn primary" data-act="next-round">جولة جديدة</button>';
-    html += '<button class="btn purple" data-act="share-result">شارك نتيجة الجولة</button>';
-    html += '<div class="row"><button class="btn ghost" data-act="share-game">شارك اللعبة</button><button class="btn ghost" data-act="home">اللاعبين</button></div>';
+    html += '<div class="row"><button class="btn ghost" data-act="home">اللاعبين</button><button class="btn ghost" data-act="reset-scores">تصفير النقط</button></div>';
     html += '<button class="btn ghost" data-act="reset-scores">تصفير النقط</button>';
     return html;
   }
@@ -591,8 +549,6 @@
       return;
     }
 
-    if (act === 'share-game'){ shareGame(); return; }
-    if (act === 'share-result'){ shareResult(); return; }
     if (act === 'help'){ state.screen = 'help'; render(); return; }
     if (act === 'home'){ stopTimer(); state.screen = 'home'; render(); return; }
     if (act === 'rappers'){ state.screen = 'rappers'; render(); return; }
